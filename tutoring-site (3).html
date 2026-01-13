@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elev8 Learning Hub | Learner's Personalized Learning Path</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2c5282;
+            --accent: #ed8936;
+            --accent-glow: #f6ad55;
+            --success: #38a169;
+            --warning: #d69e2e;
+            --danger: #e53e3e;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --gradient-warm: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            --gradient-cool: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+            --gradient-success: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+            --shadow-glow: 0 0 40px rgba(237, 137, 54, 0.3);
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(237, 137, 54, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(49, 130, 206, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(56, 161, 105, 0.05) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            background: var(--accent);
+            top: 10%;
+            left: -5%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            background: #3182ce;
+            top: 60%;
+            right: -5%;
+            animation-delay: -5s;
+        }
+
+        .shape:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            background: var(--success);
+            bottom: 10%;
+            left: 30%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            33% { transform: translateY(-30px) rotate(5deg); }
+            66% { transform: translateY(20px) rotate(-5deg); }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Fraunces', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient-warm);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .progress-overview {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .progress-stat {
+            text-align: center;
+        }
+
+        .progress-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .progress-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .total-progress {
+            width: 200px;
+            height: 8px;
+            background: var(--bg-card);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .total-progress-fill {
+            height: 100%;
+            background: var(--gradient-warm);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Main Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            position: fixed;
+            top: 80px;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .tutor-card {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border-radius: 20px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .tutor-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--accent);
+            box-shadow: var(--shadow-glow);
+            margin-bottom: 1rem;
+        }
+
+        .tutor-avatar-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid var(--accent);
+            box-shadow: var(--shadow-glow);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            background: var(--gradient-warm);
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .avatar-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: var(--gradient-warm);
+            flex-shrink: 0;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: var(--gradient-warm);
+            flex-shrink: 0;
+        }
+
+        .tutor-name {
+            font-family: 'Fraunces', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .tutor-title {
+            font-size: 0.875rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .tutor-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--success);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            padding-left: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .nav-item.active {
+            background: var(--gradient-warm);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .nav-item.completed::after {
+            content: '✓';
+            position: absolute;
+            right: 1rem;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .nav-text {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .nav-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            background: rgba(237, 137, 54, 0.2);
+            color: var(--accent);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 320px;
+            padding: 2rem;
+        }
+
+        .content-wrapper {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-greeting {
+            font-family: 'Fraunces', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-greeting span {
+            background: var(--gradient-warm);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+        }
+
+        /* Skills Overview Grid */
+        .skills-overview {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .skill-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .skill-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .skill-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .skill-icon.reading { background: linear-gradient(135deg, #3182ce 0%, #2b6cb0 100%); }
+        .skill-icon.math { background: linear-gradient(135deg, #38a169 0%, #2f855a 100%); }
+        .skill-icon.algebra { background: linear-gradient(135deg, #805ad5 0%, #6b46c1 100%); }
+        .skill-icon.geometry { background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%); }
+
+        .skill-score {
+            text-align: right;
+        }
+
+        .skill-score-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .skill-score-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .skill-score.low .skill-score-value { color: var(--danger); }
+        .skill-score.medium .skill-score-value { color: var(--warning); }
+        .skill-score.high .skill-score-value { color: var(--success); }
+
+        .skill-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .skill-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .skill-progress {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .skill-progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .skill-progress-fill.low { background: var(--danger); }
+        .skill-progress-fill.medium { background: var(--warning); }
+        .skill-progress-fill.high { background: var(--success); }
+
+        /* Module Display */
+        .module-container {
+            display: none;
+        }
+
+        .module-container.active {
+            display: block;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .module-header {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-card);
+        }
+
+        .module-breadcrumb {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .module-title {
+            font-family: 'Fraunces', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .module-meta {
+            display: flex;
+            gap: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .module-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Lesson Content */
+        .lesson-content {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-card);
+        }
+
+        .lesson-section {
+            margin-bottom: 2rem;
+        }
+
+        .lesson-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .lesson-section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .lesson-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .lesson-text p {
+            margin-bottom: 1rem;
+        }
+
+        .highlight-box {
+            background: rgba(237, 137, 54, 0.1);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.5rem;
+            border-radius: 0 12px 12px 0;
+            margin: 1rem 0;
+        }
+
+        .highlight-box.info {
+            background: rgba(49, 130, 206, 0.1);
+            border-left-color: #3182ce;
+        }
+
+        .highlight-box.success {
+            background: rgba(56, 161, 105, 0.1);
+            border-left-color: var(--success);
+        }
+
+        .example-box {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .example-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Interactive Elements */
+        .interactive-container {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-card);
+        }
+
+        .practice-problem {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .problem-number {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .problem-text {
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+        }
+
+        .answer-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .answer-option {
+            padding: 1rem;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .answer-option:hover {
+            border-color: var(--accent);
+            transform: scale(1.02);
+        }
+
+        .answer-option.selected {
+            border-color: var(--accent);
+            background: rgba(237, 137, 54, 0.2);
+        }
+
+        .answer-option.correct {
+            border-color: var(--success);
+            background: rgba(56, 161, 105, 0.2);
+        }
+
+        .answer-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(229, 62, 62, 0.2);
+        }
+
+        .input-answer {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 2px solid var(--bg-card-hover);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .input-answer:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--gradient-warm);
+            color: white;
+            box-shadow: 0 4px 15px rgba(237, 137, 54, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* AI Tutor Chat */
+        .tutor-chat {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 380px;
+            max-height: 500px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            z-index: 200;
+            transform: translateY(120%);
+            transition: transform 0.4s ease;
+        }
+
+        .tutor-chat.open {
+            transform: translateY(0);
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            background: var(--gradient-warm);
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+
+        .chat-header-info {
+            flex: 1;
+        }
+
+        .chat-header-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .chat-header-status {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            max-height: 300px;
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .chat-message.tutor {
+            flex-direction: row;
+        }
+
+        .chat-message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 0.75rem 1rem;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .chat-message.tutor .message-content {
+            background: var(--bg-dark);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-message.user .message-content {
+            background: var(--accent);
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-input-container {
+            padding: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 20px;
+            background: var(--bg-dark);
+            border: none;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+
+        .chat-input:focus {
+            outline: none;
+        }
+
+        .chat-send {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-warm);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+        }
+
+        .chat-send:hover {
+            transform: scale(1.1);
+        }
+
+        /* Chat Toggle Button */
+        .chat-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient-warm);
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--shadow-glow);
+            z-index: 199;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .chat-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .chat-toggle img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chat-toggle.hidden {
+            transform: scale(0);
+            opacity: 0;
+        }
+
+        /* Quiz Modal */
+        .quiz-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.95);
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .quiz-container {
+            width: 90%;
+            max-width: 700px;
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .quiz-modal.active .quiz-container {
+            transform: scale(1);
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .quiz-title {
+            font-family: 'Fraunces', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .quiz-progress-text {
+            color: var(--text-secondary);
+        }
+
+        .quiz-question {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-option {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            background: var(--bg-dark);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--accent);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--accent);
+            background: rgba(237, 137, 54, 0.2);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: rgba(56, 161, 105, 0.2);
+        }
+
+        .quiz-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(229, 62, 62, 0.2);
+        }
+
+        .option-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .quiz-feedback {
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .quiz-feedback.show {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .quiz-feedback.correct {
+            background: rgba(56, 161, 105, 0.2);
+            border: 1px solid var(--success);
+        }
+
+        .quiz-feedback.incorrect {
+            background: rgba(229, 62, 62, 0.2);
+            border: 1px solid var(--danger);
+        }
+
+        /* Results Screen */
+        .results-screen {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .results-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .results-title {
+            font-family: 'Fraunces', serif;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .results-score {
+            font-size: 3rem;
+            font-weight: 700;
+            background: var(--gradient-warm);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .results-message {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        /* Checkpoint */
+        .checkpoint-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--gradient-success);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 280px;
+            }
+            .main-content {
+                margin-left: 280px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .skills-overview {
+                grid-template-columns: 1fr;
+            }
+            .tutor-chat {
+                width: calc(100% - 2rem);
+                right: 1rem;
+                bottom: 1rem;
+            }
+        }
+
+        /* Typing animation for AI */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 0.75rem 1rem;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typingBounce 1.4s ease-in-out infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Confetti animation */
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 400;
+            display: none;
+        }
+
+        .confetti.active {
+            display: block;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100%) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <header>
+        <div class="header-content">
+            <div class="logo">Elev8 Learning Hub</div>
+            <div class="progress-overview">
+                <div class="progress-stat">
+                    <div class="progress-stat-value" id="hoursCompleted">0</div>
+                    <div class="progress-stat-label">Hours Completed</div>
+                </div>
+                <div class="progress-stat">
+                    <div class="progress-stat-value" id="modulesCompleted">0/8</div>
+                    <div class="progress-stat-label">Modules</div>
+                </div>
+                <div>
+                    <div class="total-progress">
+                        <div class="total-progress-fill" id="totalProgress" style="width: 0%"></div>
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">40-Hour Program</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <nav>
+                <div class="nav-section">
+                    <div class="nav-section-title">📚 Reading Skills (20 hrs)</div>
+                    <div class="nav-item active" data-module="reading-comprehension">
+                        <span class="nav-icon">📖</span>
+                        <span class="nav-text">Reading Comprehension</span>
+                        <span class="nav-badge">5 hrs</span>
+                    </div>
+                    <div class="nav-item" data-module="higher-order-reading">
+                        <span class="nav-icon">🧠</span>
+                        <span class="nav-text">Higher Order Skills</span>
+                        <span class="nav-badge">5 hrs</span>
+                    </div>
+                    <div class="nav-item" data-module="community-resources">
+                        <span class="nav-icon">🏘️</span>
+                        <span class="nav-text">Community Resources</span>
+                        <span class="nav-badge">5 hrs</span>
+                    </div>
+                    <div class="nav-item" data-module="employment-reading">
+                        <span class="nav-icon">💼</span>
+                        <span class="nav-text">Employment Reading</span>
+                        <span class="nav-badge">5 hrs</span>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">🔢 Math Skills (20 hrs)</div>
+                    <div class="nav-item" data-module="algebraic-thinking">
+                        <span class="nav-icon">📐</span>
+                        <span class="nav-text">Algebraic Thinking</span>
+                        <span class="nav-badge">6 hrs</span>
+                    </div>
+                    <div class="nav-item" data-module="word-problems">
+                        <span class="nav-icon">📝</span>
+                        <span class="nav-text">Word Problems</span>
+                        <span class="nav-badge">6 hrs</span>
+                    </div>
+                    <div class="nav-item" data-module="consumer-math">
+                        <span class="nav-icon">💰</span>
+                        <span class="nav-text">Consumer Economics</span>
+                        <span class="nav-badge">4 hrs</span>
+                    </div>
+                    <div class="nav-item" data-module="data-analysis">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">Data & Statistics</span>
+                        <span class="nav-badge">4 hrs</span>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="content-wrapper">
+                <!-- Welcome/Dashboard View -->
+                <div id="dashboard" class="module-container active">
+                    <div class="welcome-section">
+                        <h1 class="welcome-greeting">Welcome back, <span>Learner!</span></h1>
+                        <p class="welcome-subtitle">Let's continue building your skills. Your personalized learning path is ready.</p>
+                    </div>
+
+                    <div class="skills-overview">
+                        <div class="skill-card" onclick="loadModule('higher-order-reading')">
+                            <div class="skill-card-header">
+                                <div class="skill-icon reading">📖</div>
+                                <div class="skill-score low">
+                                    <div class="skill-score-value">37%</div>
+                                    <div class="skill-score-label">Current</div>
+                                </div>
+                            </div>
+                            <h3 class="skill-title">Higher Order Reading</h3>
+                            <p class="skill-description">Drawing conclusions, text structure, and author's point of view</p>
+                            <div class="skill-progress">
+                                <div class="skill-progress-fill low" style="width: 37%"></div>
+                            </div>
+                        </div>
+
+                        <div class="skill-card" onclick="loadModule('algebraic-thinking')">
+                            <div class="skill-card-header">
+                                <div class="skill-icon algebra">📐</div>
+                                <div class="skill-score low">
+                                    <div class="skill-score-value">10%</div>
+                                    <div class="skill-score-label">Current</div>
+                                </div>
+                            </div>
+                            <h3 class="skill-title">Algebraic Thinking</h3>
+                            <p class="skill-description">Equations, inequalities, and variable relationships</p>
+                            <div class="skill-progress">
+                                <div class="skill-progress-fill low" style="width: 10%"></div>
+                            </div>
+                        </div>
+
+                        <div class="skill-card" onclick="loadModule('word-problems')">
+                            <div class="skill-card-header">
+                                <div class="skill-icon math">📝</div>
+                                <div class="skill-score low">
+                                    <div class="skill-score-value">18%</div>
+                                    <div class="skill-score-label">Current</div>
+                                </div>
+                            </div>
+                            <h3 class="skill-title">Math Word Problems</h3>
+                            <p class="skill-description">Translating real-world situations into mathematical solutions</p>
+                            <div class="skill-progress">
+                                <div class="skill-progress-fill low" style="width: 18%"></div>
+                            </div>
+                        </div>
+
+                        <div class="skill-card" onclick="loadModule('consumer-math')">
+                            <div class="skill-card-header">
+                                <div class="skill-icon geometry">💰</div>
+                                <div class="skill-score low">
+                                    <div class="skill-score-value">33%</div>
+                                    <div class="skill-score-label">Current</div>
+                                </div>
+                            </div>
+                            <h3 class="skill-title">Consumer Economics</h3>
+                            <p class="skill-description">Budgeting, percentages, and financial calculations</p>
+                            <div class="skill-progress">
+                                <div class="skill-progress-fill low" style="width: 33%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lesson-content">
+                        <h2 class="lesson-section-title">📋 Your Personalized Learning Plan</h2>
+                        <div class="lesson-text">
+                            <p>Based on your CASAS assessment from September 2025, we've created a customized 40-hour tutoring program focusing on your priority growth areas. Your reading score is 216 (NRS Level 2) and math score is 209 (NRS Level 3).</p>
+                        </div>
+                        <div class="highlight-box">
+                            <strong>🎯 Priority Focus Areas:</strong><br>
+                            • Algebraic Thinking (10% → Target: 60%+)<br>
+                            • Word Problems (18% → Target: 60%+)<br>
+                            • Higher Order Reading (37% → Target: 70%+)<br>
+                            • Consumer Economics Math (33% → Target: 60%+)
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="loadModule('algebraic-thinking')">Start Priority Module</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Algebraic Thinking Module -->
+                <div id="algebraic-thinking" class="module-container">
+                    <div class="module-header">
+                        <div class="module-breadcrumb">Math Skills → Algebraic Thinking</div>
+                        <h1 class="module-title">Algebraic Thinking Foundations</h1>
+                        <div class="module-meta">
+                            <span class="module-meta-item">⏱️ 6 Hours</span>
+                            <span class="module-meta-item">📊 Priority: High</span>
+                            <span class="module-meta-item">🎯 Current Score: 10%</span>
+                        </div>
+                    </div>
+
+                    <div class="lesson-content">
+                        <div class="lesson-section">
+                            <h3 class="lesson-section-title">🎓 Lesson 1: Understanding Variables</h3>
+                            <div class="lesson-text">
+                                <p>Think of a variable as a mystery box that holds a number. In algebra, we use letters like <strong>x</strong>, <strong>y</strong>, or <strong>n</strong> to represent these unknown numbers.</p>
+                                
+                                <div class="highlight-box info">
+                                    <strong>💡 Real-World Connection:</strong> When you go to the store and don't know the final total, that unknown total is like a variable! You know some things (the prices of items) but not everything yet.
+                                </div>
+
+                                <p>Let's say you have some money and you buy a sandwich for $8. If you have $5 left over, how much did you start with?</p>
+                                
+                                <div class="example-box">
+                                    <div class="example-label">Example</div>
+                                    x - 8 = 5<br>
+                                    x = 5 + 8<br>
+                                    x = 13<br><br>
+                                    You started with $13!
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-section">
+                            <h3 class="lesson-section-title">🔑 Key Concept: Balancing Equations</h3>
+                            <div class="lesson-text">
+                                <p>An equation is like a balanced scale. Whatever you do to one side, you must do to the other side to keep it balanced.</p>
+                                
+                                <div class="highlight-box success">
+                                    <strong>✅ The Golden Rule:</strong> What you do to one side of the equals sign, you MUST do to the other side!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="interactive-container">
+                        <h3 class="lesson-section-title">🎮 Practice Time!</h3>
+                        
+                        <div class="practice-problem">
+                            <div class="problem-number">Problem 1 of 3</div>
+                            <div class="problem-text">Solve for x: <strong>x + 7 = 15</strong></div>
+                            <div class="answer-options">
+                                <div class="answer-option" data-answer="6" onclick="checkAnswer(this, 8)">6</div>
+                                <div class="answer-option" data-answer="8" onclick="checkAnswer(this, 8)">8</div>
+                                <div class="answer-option" data-answer="22" onclick="checkAnswer(this, 8)">22</div>
+                                <div class="answer-option" data-answer="7" onclick="checkAnswer(this, 8)">7</div>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="loadModule('dashboard')">← Back to Dashboard</button>
+                            <button class="btn btn-primary" onclick="startQuiz('algebra')">Take Checkpoint Quiz →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Word Problems Module -->
+                <div id="word-problems" class="module-container">
+                    <div class="module-header">
+                        <div class="module-breadcrumb">Math Skills → Word Problems</div>
+                        <h1 class="module-title">Mastering Word Problems</h1>
+                        <div class="module-meta">
+                            <span class="module-meta-item">⏱️ 6 Hours</span>
+                            <span class="module-meta-item">📊 Priority: High</span>
+                            <span class="module-meta-item">🎯 Current Score: 18%</span>
+                        </div>
+                    </div>
+
+                    <div class="lesson-content">
+                        <div class="lesson-section">
+                            <h3 class="lesson-section-title">🎓 Lesson 1: The CUBES Strategy</h3>
+                            <div class="lesson-text">
+                                <p>Word problems can feel overwhelming, but with the right strategy, you can break them down step by step. Let's learn the <strong>CUBES</strong> method:</p>
+                                
+                                <div class="highlight-box">
+                                    <strong>📦 C.U.B.E.S. Method:</strong><br>
+                                    <strong>C</strong> - Circle the numbers<br>
+                                    <strong>U</strong> - Underline the question<br>
+                                    <strong>B</strong> - Box key math words (total, each, difference)<br>
+                                    <strong>E</strong> - Evaluate & eliminate unnecessary info<br>
+                                    <strong>S</strong> - Solve and check!
+                                </div>
+
+                                <div class="example-box">
+                                    <div class="example-label">Example Problem</div>
+                                    "Maria works 8 hours a day, 5 days a week. She earns $15 per hour. How much does she earn in one week?"<br><br>
+                                    
+                                    Step 1: Circle numbers → 8, 5, 15<br>
+                                    Step 2: Underline question → "How much...in one week?"<br>
+                                    Step 3: Box key words → "per hour", "per day", "per week"<br>
+                                    Step 4: Calculate → 8 × 5 × 15 = $600<br>
+                                    Step 5: Check → Does $600/week make sense? ✓
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="interactive-container">
+                        <h3 class="lesson-section-title">🎮 Let's Practice!</h3>
+                        
+                        <div class="practice-problem">
+                            <div class="problem-number">Problem 1 of 3</div>
+                            <div class="problem-text">A bus can hold 45 passengers. If there are 12 buses, how many passengers can travel in total?</div>
+                            <div class="answer-options">
+                                <div class="answer-option" data-answer="57" onclick="checkAnswer(this, 540)">57</div>
+                                <div class="answer-option" data-answer="540" onclick="checkAnswer(this, 540)">540</div>
+                                <div class="answer-option" data-answer="450" onclick="checkAnswer(this, 540)">450</div>
+                                <div class="answer-option" data-answer="33" onclick="checkAnswer(this, 540)">33</div>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="loadModule('dashboard')">← Back to Dashboard</button>
+                            <button class="btn btn-primary" onclick="startQuiz('wordproblems')">Take Checkpoint Quiz →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Higher Order Reading Module -->
+                <div id="higher-order-reading" class="module-container">
+                    <div class="module-header">
+                        <div class="module-breadcrumb">Reading Skills → Higher Order Skills</div>
+                        <h1 class="module-title">Higher Order Reading Skills</h1>
+                        <div class="module-meta">
+                            <span class="module-meta-item">⏱️ 5 Hours</span>
+                            <span class="module-meta-item">📊 Priority: High</span>
+                            <span class="module-meta-item">🎯 Current Score: 37%</span>
+                        </div>
+                    </div>
+
+                    <div class="lesson-content">
+                        <div class="lesson-section">
+                            <h3 class="lesson-section-title">🎓 Lesson 1: Making Inferences</h3>
+                            <div class="lesson-text">
+                                <p>An inference is an educated guess based on clues in the text plus what you already know. Think of yourself as a detective looking for clues!</p>
+                                
+                                <div class="highlight-box info">
+                                    <strong>🔍 Inference Formula:</strong><br>
+                                    Text Clues + Prior Knowledge = Inference
+                                </div>
+
+                                <div class="example-box">
+                                    <div class="example-label">Example</div>
+                                    <em>"Sarah walked into the house, dripping wet. She hung her umbrella by the door and kicked off her muddy boots."</em><br><br>
+                                    
+                                    <strong>Text Clues:</strong> dripping wet, umbrella, muddy boots<br>
+                                    <strong>Prior Knowledge:</strong> These things happen in rain<br>
+                                    <strong>Inference:</strong> It was raining outside
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-section">
+                            <h3 class="lesson-section-title">📚 Understanding Text Structure</h3>
+                            <div class="lesson-text">
+                                <p>Authors organize their writing in different ways. Recognizing these patterns helps you understand and remember what you read.</p>
+                                
+                                <div class="highlight-box">
+                                    <strong>📋 Common Text Structures:</strong><br>
+                                    • <strong>Sequence:</strong> First, then, next, finally<br>
+                                    • <strong>Compare/Contrast:</strong> Similar to, different from, however<br>
+                                    • <strong>Cause/Effect:</strong> Because, as a result, therefore<br>
+                                    • <strong>Problem/Solution:</strong> The issue is... the answer is...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="interactive-container">
+                        <h3 class="lesson-section-title">🎮 Practice Reading!</h3>
+                        
+                        <div class="practice-problem">
+                            <div class="problem-number">Question 1 of 3</div>
+                            <div class="problem-text">
+                                <em>"The old house creaked in the wind. Cobwebs hung from every corner, and a thick layer of dust covered the furniture. No one had lived there for years."</em>
+                                <br><br>
+                                What can you infer about the house?
+                            </div>
+                            <div class="answer-options">
+                                <div class="answer-option" data-answer="new" onclick="checkAnswer(this, 'abandoned')">It was recently renovated</div>
+                                <div class="answer-option" data-answer="abandoned" onclick="checkAnswer(this, 'abandoned')">It has been abandoned</div>
+                                <div class="answer-option" data-answer="busy" onclick="checkAnswer(this, 'abandoned')">It's a busy household</div>
+                                <div class="answer-option" data-answer="sale" onclick="checkAnswer(this, 'abandoned')">It's for sale</div>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="loadModule('dashboard')">← Back to Dashboard</button>
+                            <button class="btn btn-primary" onclick="startQuiz('reading')">Take Checkpoint Quiz →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Consumer Math Module -->
+                <div id="consumer-math" class="module-container">
+                    <div class="module-header">
+                        <div class="module-breadcrumb">Math Skills → Consumer Economics</div>
+                        <h1 class="module-title">Consumer Economics & Budgeting</h1>
+                        <div class="module-meta">
+                            <span class="module-meta-item">⏱️ 4 Hours</span>
+                            <span class="module-meta-item">📊 Priority: Medium</span>
+                            <span class="module-meta-item">🎯 Current Score: 33%</span>
+                        </div>
+                    </div>
+
+                    <div class="lesson-content">
+                        <div class="lesson-section">
+                            <h3 class="lesson-section-title">🎓 Lesson 1: Understanding Percentages</h3>
+                            <div class="lesson-text">
+                                <p>Percentages are everywhere in daily life - from sales tax to tips to discounts. Let's master them!</p>
+                                
+                                <div class="highlight-box info">
+                                    <strong>💡 Percent means "per hundred"</strong><br>
+                                    25% = 25/100 = 0.25
+                                </div>
+
+                                <div class="example-box">
+                                    <div class="example-label">Finding a Percentage</div>
+                                    A shirt costs $40 and is 25% off. What's the discount?<br><br>
+                                    
+                                    Step 1: Convert 25% to decimal → 0.25<br>
+                                    Step 2: Multiply → $40 × 0.25 = $10<br>
+                                    Step 3: The discount is $10!<br>
+                                    Step 4: Sale price → $40 - $10 = $30
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-section">
+                            <h3 class="lesson-section-title">💰 Calculating Tips</h3>
+                            <div class="lesson-text">
+                                <div class="highlight-box success">
+                                    <strong>Quick Tip Shortcuts:</strong><br>
+                                    • 10% tip: Move decimal one place left ($50 → $5)<br>
+                                    • 20% tip: Find 10%, then double it<br>
+                                    • 15% tip: Find 10%, then add half of that
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="interactive-container">
+                        <h3 class="lesson-section-title">🎮 Money Math Practice!</h3>
+                        
+                        <div class="practice-problem">
+                            <div class="problem-number">Problem 1 of 3</div>
+                            <div class="problem-text">Your restaurant bill is $80. You want to leave a 20% tip. How much is the tip?</div>
+                            <div class="answer-options">
+                                <div class="answer-option" data-answer="8" onclick="checkAnswer(this, 16)">$8</div>
+                                <div class="answer-option" data-answer="12" onclick="checkAnswer(this, 16)">$12</div>
+                                <div class="answer-option" data-answer="16" onclick="checkAnswer(this, 16)">$16</div>
+                                <div class="answer-option" data-answer="20" onclick="checkAnswer(this, 16)">$20</div>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="loadModule('dashboard')">← Back to Dashboard</button>
+                            <button class="btn btn-primary" onclick="startQuiz('consumer')">Take Checkpoint Quiz →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reading Comprehension Module -->
+                <div id="reading-comprehension" class="module-container">
+                    <div class="module-header">
+                        <div class="module-breadcrumb">Reading Skills → Reading Comprehension</div>
+                        <h1 class="module-title">Reading Comprehension Strategies</h1>
+                        <div class="module-meta">
+                            <span class="module-meta-item">⏱️ 5 Hours</span>
+                            <span class="module-meta-item">📊 Priority: Medium</span>
+                            <span class="module-meta-item">🎯 Current Score: 75%</span>
+                        </div>
+                    </div>
+
+                    <div class="lesson-content">
+                        <div class="lesson-section">
+                            <h3 class="lesson-section-title">🎓 Lesson 1: Finding Main Ideas</h3>
+                            <div class="lesson-text">
+                                <p>The main idea is the most important point the author wants you to understand. It's like the "big picture" of what you're reading.</p>
+                                
+                                <div class="highlight-box">
+                                    <strong>🎯 How to Find the Main Idea:</strong><br>
+                                    1. Read the title and headings<br>
+                                    2. Look at the first and last sentences of paragraphs<br>
+                                    3. Ask yourself: "What is this mostly about?"<br>
+                                    4. Look for repeated words or ideas
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="interactive-container">
+                        <h3 class="lesson-section-title">🎮 Let's Practice!</h3>
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="loadModule('dashboard')">← Back to Dashboard</button>
+                            <button class="btn btn-primary" onclick="startQuiz('comprehension')">Take Checkpoint Quiz →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Community Resources Module -->
+                <div id="community-resources" class="module-container">
+                    <div class="module-header">
+                        <div class="module-breadcrumb">Reading Skills → Community Resources</div>
+                        <h1 class="module-title">Understanding Community Resources</h1>
+                        <div class="module-meta">
+                            <span class="module-meta-item">⏱️ 5 Hours</span>
+                            <span class="module-meta-item">📊 Priority: Medium</span>
+                            <span class="module-meta-item">🎯 Current Score: 57%</span>
+                        </div>
+                    </div>
+
+                    <div class="lesson-content">
+                        <div class="lesson-section">
+                            <h3 class="lesson-section-title">🎓 Navigating Community Documents</h3>
+                            <div class="lesson-text">
+                                <p>Understanding community resources involves reading and interpreting maps, schedules, government forms, and public service information.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="interactive-container">
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="loadModule('dashboard')">← Back to Dashboard</button>
+                            <button class="btn btn-primary" onclick="startQuiz('community')">Take Checkpoint Quiz →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employment Reading Module -->
+                <div id="employment-reading" class="module-container">
+                    <div class="module-header">
+                        <div class="module-breadcrumb">Reading Skills → Employment</div>
+                        <h1 class="module-title">Employment & Workplace Reading</h1>
+                        <div class="module-meta">
+                            <span class="module-meta-item">⏱️ 5 Hours</span>
+                            <span class="module-meta-item">📊 Priority: Medium</span>
+                            <span class="module-meta-item">🎯 Current Score: 58%</span>
+                        </div>
+                    </div>
+
+                    <div class="lesson-content">
+                        <div class="lesson-section">
+                            <h3 class="lesson-section-title">🎓 Reading Job-Related Materials</h3>
+                            <div class="lesson-text">
+                                <p>Workplace reading includes job applications, employee handbooks, safety manuals, schedules, and professional emails.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="interactive-container">
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="loadModule('dashboard')">← Back to Dashboard</button>
+                            <button class="btn btn-primary" onclick="startQuiz('employment')">Take Checkpoint Quiz →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Analysis Module -->
+                <div id="data-analysis" class="module-container">
+                    <div class="module-header">
+                        <div class="module-breadcrumb">Math Skills → Data Analysis</div>
+                        <h1 class="module-title">Data Analysis & Statistics</h1>
+                        <div class="module-meta">
+                            <span class="module-meta-item">⏱️ 4 Hours</span>
+                            <span class="module-meta-item">📊 Priority: Medium</span>
+                            <span class="module-meta-item">🎯 Current Score: 50%</span>
+                        </div>
+                    </div>
+
+                    <div class="lesson-content">
+                        <div class="lesson-section">
+                            <h3 class="lesson-section-title">🎓 Understanding Charts and Graphs</h3>
+                            <div class="lesson-text">
+                                <p>Data is everywhere! Learning to read and interpret charts, graphs, and tables is an essential skill for work and life.</p>
+                                
+                                <div class="highlight-box info">
+                                    <strong>📊 Types of Graphs:</strong><br>
+                                    • Bar Graph: Compares quantities<br>
+                                    • Line Graph: Shows change over time<br>
+                                    • Pie Chart: Shows parts of a whole<br>
+                                    • Table: Organizes data in rows and columns
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="interactive-container">
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="loadModule('dashboard')">← Back to Dashboard</button>
+                            <button class="btn btn-primary" onclick="startQuiz('data')">Take Checkpoint Quiz →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div class="quiz-modal" id="quizModal">
+        <div class="quiz-container" id="quizContainer">
+            <!-- Quiz content loaded dynamically -->
+        </div>
+    </div>
+
+    <!-- Confetti -->
+    <div class="confetti" id="confetti"></div>
+
+    <script>
+        // Progress tracking
+        let progress = {
+            hoursCompleted: 0,
+            modulesCompleted: 0,
+            totalModules: 8,
+            quizScores: {}
+        };
+
+        // Quiz data
+        const quizzes = {
+            algebra: {
+                title: "Algebraic Thinking Checkpoint",
+                questions: [
+                    {
+                        question: "Solve for x: x + 12 = 20",
+                        options: ["8", "32", "12", "6"],
+                        correct: 0,
+                        explanation: "To solve x + 12 = 20, subtract 12 from both sides: x = 20 - 12 = 8"
+                    },
+                    {
+                        question: "If 3x = 15, what is x?",
+                        options: ["3", "5", "12", "45"],
+                        correct: 1,
+                        explanation: "To solve 3x = 15, divide both sides by 3: x = 15 ÷ 3 = 5"
+                    },
+                    {
+                        question: "Solve: x - 7 = 10",
+                        options: ["3", "17", "70", "7"],
+                        correct: 1,
+                        explanation: "To solve x - 7 = 10, add 7 to both sides: x = 10 + 7 = 17"
+                    },
+                    {
+                        question: "Which equation represents 'five more than a number equals twelve'?",
+                        options: ["5x = 12", "x + 5 = 12", "x - 5 = 12", "12 + 5 = x"],
+                        correct: 1,
+                        explanation: "'Five more than a number' means x + 5, and 'equals twelve' gives us x + 5 = 12"
+                    },
+                    {
+                        question: "If 2x + 3 = 11, what is x?",
+                        options: ["4", "7", "5.5", "3"],
+                        correct: 0,
+                        explanation: "First subtract 3: 2x = 8. Then divide by 2: x = 4"
+                    }
+                ]
+            },
+            wordproblems: {
+                title: "Word Problems Checkpoint",
+                questions: [
+                    {
+                        question: "A store sells pencils for $0.50 each. How much would 24 pencils cost?",
+                        options: ["$12.00", "$24.50", "$48.00", "$2.40"],
+                        correct: 0,
+                        explanation: "24 pencils × $0.50 each = $12.00"
+                    },
+                    {
+                        question: "Maria has 45 apples. She gives 12 to her friend. How many does she have left?",
+                        options: ["57", "33", "45", "12"],
+                        correct: 1,
+                        explanation: "45 apples - 12 apples = 33 apples remaining"
+                    },
+                    {
+                        question: "A car travels 60 miles per hour. How far will it travel in 3 hours?",
+                        options: ["63 miles", "20 miles", "180 miles", "120 miles"],
+                        correct: 2,
+                        explanation: "60 miles/hour × 3 hours = 180 miles"
+                    },
+                    {
+                        question: "If 8 workers can complete a job in 6 days, how many total worker-days is that?",
+                        options: ["14", "48", "2", "36"],
+                        correct: 1,
+                        explanation: "8 workers × 6 days = 48 worker-days"
+                    },
+                    {
+                        question: "A pizza is cut into 8 equal slices. If 3 people share it equally, how many slices does each person get?",
+                        options: ["3 slices", "2⅔ slices", "8 slices", "24 slices"],
+                        correct: 1,
+                        explanation: "8 slices ÷ 3 people = 2⅔ slices per person"
+                    }
+                ]
+            },
+            reading: {
+                title: "Higher Order Reading Checkpoint",
+                questions: [
+                    {
+                        question: "\"The leaves rustled as dark clouds gathered overhead. Birds flew quickly to their nests.\" What can you infer?",
+                        options: ["It's a sunny day", "A storm is coming", "It's nighttime", "The birds are hungry"],
+                        correct: 1,
+                        explanation: "Dark clouds and birds rushing to shelter suggest a storm is approaching"
+                    },
+                    {
+                        question: "A text that uses words like 'first,' 'then,' 'next,' and 'finally' is using which structure?",
+                        options: ["Compare/Contrast", "Sequence", "Cause/Effect", "Problem/Solution"],
+                        correct: 1,
+                        explanation: "These signal words indicate sequential or chronological order"
+                    },
+                    {
+                        question: "\"Unlike cats, dogs are pack animals that thrive on companionship.\" What structure is this?",
+                        options: ["Sequence", "Compare/Contrast", "Description", "Cause/Effect"],
+                        correct: 1,
+                        explanation: "'Unlike' signals a comparison between cats and dogs"
+                    },
+                    {
+                        question: "What is the author's purpose when writing a recipe?",
+                        options: ["To entertain", "To persuade", "To inform/instruct", "To express feelings"],
+                        correct: 2,
+                        explanation: "Recipes are written to give instructions and information for cooking"
+                    },
+                    {
+                        question: "\"The politician smiled at the cameras while avoiding difficult questions.\" What tone does this suggest?",
+                        options: ["Admiring", "Critical/skeptical", "Neutral", "Excited"],
+                        correct: 1,
+                        explanation: "The contrast between smiling and avoiding questions suggests criticism"
+                    }
+                ]
+            },
+            consumer: {
+                title: "Consumer Economics Checkpoint",
+                questions: [
+                    {
+                        question: "What is 15% of $60?",
+                        options: ["$6", "$9", "$15", "$45"],
+                        correct: 1,
+                        explanation: "15% = 0.15, so 0.15 × $60 = $9"
+                    },
+                    {
+                        question: "A $200 item is on sale for 25% off. What is the sale price?",
+                        options: ["$175", "$150", "$50", "$225"],
+                        correct: 1,
+                        explanation: "25% of $200 = $50 discount. $200 - $50 = $150 sale price"
+                    },
+                    {
+                        question: "Your bill is $45. How much is a 20% tip?",
+                        options: ["$4.50", "$9.00", "$20.00", "$5.00"],
+                        correct: 1,
+                        explanation: "20% of $45: 10% = $4.50, so 20% = $9.00"
+                    },
+                    {
+                        question: "If you earn $15/hour and work 40 hours, what is your gross weekly pay?",
+                        options: ["$400", "$600", "$550", "$800"],
+                        correct: 1,
+                        explanation: "$15 × 40 hours = $600 per week"
+                    },
+                    {
+                        question: "A price increases from $80 to $100. What is the percent increase?",
+                        options: ["20%", "25%", "80%", "$20"],
+                        correct: 1,
+                        explanation: "Increase = $20. Percent = (20/80) × 100 = 25%"
+                    }
+                ]
+            }
+        };
+
+        let currentQuiz = null;
+        let currentQuestion = 0;
+        let quizScore = 0;
+
+        // Navigation
+        function loadModule(moduleId) {
+            document.querySelectorAll('.module-container').forEach(m => m.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            const module = document.getElementById(moduleId);
+            if (module) {
+                module.classList.add('active');
+            }
+            
+            const navItem = document.querySelector(`[data-module="${moduleId}"]`);
+            if (navItem) {
+                navItem.classList.add('active');
+            }
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Quiz Functions
+        function startQuiz(quizId) {
+            currentQuiz = quizzes[quizId];
+            currentQuestion = 0;
+            quizScore = 0;
+            
+            renderQuiz();
+            document.getElementById('quizModal').classList.add('active');
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            const q = currentQuiz.questions[currentQuestion];
+            
+            container.innerHTML = `
+                <div class="quiz-header">
+                    <h2 class="quiz-title">${currentQuiz.title}</h2>
+                    <span class="quiz-progress-text">Question ${currentQuestion + 1} of ${currentQuiz.questions.length}</span>
+                </div>
+                <div class="quiz-question">${q.question}</div>
+                <div class="quiz-options">
+                    ${q.options.map((opt, i) => `
+                        <div class="quiz-option" onclick="selectQuizOption(${i})" data-index="${i}">
+                            <span class="option-letter">${String.fromCharCode(65 + i)}</span>
+                            <span>${opt}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="quiz-feedback" id="quizFeedback"></div>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="closeQuiz()">Exit Quiz</button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+                </div>
+            `;
+        }
+
+        function selectQuizOption(index) {
+            const options = document.querySelectorAll('.quiz-option');
+            const correct = currentQuiz.questions[currentQuestion].correct;
+            const feedback = document.getElementById('quizFeedback');
+            
+            options.forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if (i === correct) {
+                    opt.classList.add('correct');
+                } else if (i === index && index !== correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            if (index === correct) {
+                quizScore++;
+                feedback.className = 'quiz-feedback show correct';
+                feedback.innerHTML = `<strong>✓ Correct!</strong> ${currentQuiz.questions[currentQuestion].explanation}`;
+            } else {
+                feedback.className = 'quiz-feedback show incorrect';
+                feedback.innerHTML = `<strong>✗ Not quite.</strong> ${currentQuiz.questions[currentQuestion].explanation}`;
+            }
+            
+            document.getElementById('nextBtn').disabled = false;
+            
+            if (currentQuestion === currentQuiz.questions.length - 1) {
+                document.getElementById('nextBtn').textContent = 'See Results';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion >= currentQuiz.questions.length) {
+                showResults();
+            } else {
+                renderQuiz();
+            }
+        }
+
+        function showResults() {
+            const container = document.getElementById('quizContainer');
+            const percentage = Math.round((quizScore / currentQuiz.questions.length) * 100);
+            const passed = percentage >= 70;
+            
+            let message = '';
+            let icon = '';
+            
+            if (percentage >= 90) {
+                icon = '🌟';
+                message = 'Outstanding! You\'ve mastered this material!';
+            } else if (percentage >= 70) {
+                icon = '🎉';
+                message = 'Great job! You\'re ready to move forward!';
+            } else if (percentage >= 50) {
+                icon = '💪';
+                message = 'Good effort! Review the lessons and try again.';
+            } else {
+                icon = '📚';
+                message = 'Keep practicing! Review the lessons and try again.';
+            }
+            
+            container.innerHTML = `
+                <div class="results-screen">
+                    <div class="results-icon">${icon}</div>
+                    <h2 class="results-title">${currentQuiz.title} Complete!</h2>
+                    <div class="results-score">${percentage}%</div>
+                    <p class="results-message">${message}</p>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">You got ${quizScore} out of ${currentQuiz.questions.length} questions correct.</p>
+                    ${passed ? '<div class="checkpoint-badge">✓ Checkpoint Passed!</div>' : ''}
+                    <div class="btn-group" style="justify-content: center;">
+                        <button class="btn btn-secondary" onclick="closeQuiz()">Back to Module</button>
+                        ${!passed ? '<button class="btn btn-primary" onclick="retryQuiz()">Try Again</button>' : ''}
+                    </div>
+                </div>
+            `;
+            
+            if (passed) {
+                triggerConfetti();
+                updateProgress();
+            }
+        }
+
+        function retryQuiz() {
+            currentQuestion = 0;
+            quizScore = 0;
+            renderQuiz();
+        }
+
+        function closeQuiz() {
+            document.getElementById('quizModal').classList.remove('active');
+        }
+
+        // Chat Functions
+        function openChat() {
+            document.getElementById('tutorChat').classList.add('open');
+            document.querySelector('.chat-toggle').classList.add('hidden');
+        }
+
+        function closeChat() {
+            document.getElementById('tutorChat').classList.remove('open');
+            document.querySelector('.chat-toggle').classList.remove('hidden');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addChatMessage(message, 'user');
+            input.value = '';
+            
+            // Show typing indicator
+            showTyping();
+            
+            // Simulate AI response
+            setTimeout(() => {
+                hideTyping();
+                const response = generateResponse(message);
+                addChatMessage(response, 'tutor');
+            }, 1500);
+        }
+
+        function handleChatKeypress(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function addChatMessage(text, sender) {
+            const container = document.getElementById('chatMessages');
+            const avatar = sender === 'tutor' ? '👩‍🏫' : '';
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}`;
+            
+            if (sender === 'tutor') {
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">👩‍🏫</div>
+                    <div class="message-content">${text}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-content">${text}</div>
+                `;
+            }
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showTyping() {
+            const container = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-message tutor';
+            typingDiv.id = 'typing';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">👩‍🏫</div>
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typing');
+            if (typing) typing.remove();
+        }
+
+        function generateResponse(message) {
+            const msg = message.toLowerCase();
+            
+            if (msg.includes('algebra') || msg.includes('equation') || msg.includes('variable')) {
+                return "Great question about algebra! 📐 Remember, the key to solving equations is keeping them balanced. Whatever you do to one side, do to the other. Would you like to practice some equations together?";
+            } else if (msg.includes('word problem') || msg.includes('story problem')) {
+                return "Word problems can be tricky! 📝 Try using the CUBES method: Circle numbers, Underline the question, Box key words, Evaluate what's needed, then Solve! Want me to walk through an example?";
+            } else if (msg.includes('percent') || msg.includes('tip') || msg.includes('discount')) {
+                return "Percentages are super useful! 💰 Remember: percent means 'per hundred.' To find a percentage, convert it to a decimal (25% = 0.25) and multiply. Quick tip: to find 10%, just move the decimal point one place left!";
+            } else if (msg.includes('help') || msg.includes('stuck')) {
+                return "I'm here to help! 🤝 Let me know what topic you're working on - algebra, word problems, reading comprehension, or something else - and I'll guide you through it step by step.";
+            } else if (msg.includes('reading') || msg.includes('comprehension')) {
+                return "For reading comprehension, try this: Before reading, preview titles and headings. While reading, ask yourself 'What's the main idea?' After reading, summarize in your own words. Want to practice together?";
+            } else if (msg.includes('thank')) {
+                return "You're welcome, Learner! 😊 I'm proud of your progress. Keep up the great work - you're doing amazing! Let me know whenever you need help.";
+            } else if (msg.includes('hard') || msg.includes('difficult') || msg.includes('confused')) {
+                return "I understand it can feel challenging sometimes. 💪 Remember, every expert was once a beginner! Let's break it down into smaller steps. Which specific part is giving you trouble?";
+            } else {
+                return "That's a great question! I'm here to support your learning journey. Would you like to work on math (algebra, word problems, percentages) or reading skills (comprehension, inference, text structure)?";
+            }
+        }
+
+        // Progress Functions
+        function updateProgress() {
+            progress.modulesCompleted++;
+            progress.hoursCompleted += 5;
+            
+            document.getElementById('hoursCompleted').textContent = progress.hoursCompleted;
+            document.getElementById('modulesCompleted').textContent = `${progress.modulesCompleted}/${progress.totalModules}`;
+            document.getElementById('totalProgress').style.width = `${(progress.hoursCompleted / 40) * 100}%`;
+        }
+
+        // Answer checking for practice problems
+        function checkAnswer(element, correctAnswer) {
+            const options = element.parentElement.querySelectorAll('.answer-option');
+            const selected = element.dataset.answer;
+            
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                if (opt.dataset.answer == correctAnswer) {
+                    opt.classList.add('correct');
+                } else if (opt === element && selected != correctAnswer) {
+                    opt.classList.add('incorrect');
+                }
+            });
+        }
+
+        // Confetti effect
+        function triggerConfetti() {
+            const confetti = document.getElementById('confetti');
+            confetti.classList.add('active');
+            confetti.innerHTML = '';
+            
+            const colors = ['#ed8936', '#3182ce', '#38a169', '#805ad5', '#e53e3e'];
+            
+            for (let i = 0; i < 100; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + '%';
+                piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDelay = Math.random() * 2 + 's';
+                piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+                confetti.appendChild(piece);
+            }
+            
+            setTimeout(() => {
+                confetti.classList.remove('active');
+            }, 4000);
+        }
+
+        // Navigation click handlers
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const moduleId = item.dataset.module;
+                loadModule(moduleId);
+            });
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set initial progress
+            document.getElementById('totalProgress').style.width = '0%';
+        });
+    </script>
+</body>
+</html>
